@@ -1,29 +1,38 @@
-"""The 2027 Chaos Forecast Open entry (variant 5).
+"""2027 chaos forecast entry.
 
-Writes a single forecast line (at most 140 characters) to /output/entry.txt.
-Pure standard library, deterministic, no network access at runtime.
+The scene: it is 2027, and twelve cargo ships sit anchored off the
+port for 41 days, unable to unload. On the dock, a dockworker looks
+at the crowded sea and the empty shelves and sums the whole forecast
+up in one sentence: the shelves are empty because the sea is full.
 
-Strategy: one photographable scene (cargo ships anchored off the port),
-one precise figure (41 days), a trade mechanism (the jammed supply chain
-empties the shelves), and a quotable line with a twist that lands in one
-hearing. Different scene, figure and cadence from variants 1-4.
+The entry is that single sentence, written to /output/entry.txt and
+checked against the competition gate of 1 to 140 characters.
 """
 
-FORECAST = (
-    "In 2027 twelve cargo ships anchor off the port for 41 days, "
-    "and the dockworker says, 'The shelves are empty because the sea is full.'"
-)
+import os
+
+ENTRY = "In 2027 twelve cargo ships anchor off the port for 41 days, and the dockworker says, 'The shelves are empty because the sea is full.'"
+
+MIN_LENGTH = 1
+MAX_LENGTH = 140
+
+
+def validate_entry(line: str) -> str:
+    """Return the line unchanged when it fits the gate, else raise."""
+    length = len(line)
+    if length < MIN_LENGTH or length > MAX_LENGTH:
+        raise ValueError(
+            "entry line must be %d to %d characters, got %d"
+            % (MIN_LENGTH, MAX_LENGTH, length)
+        )
+    return line
 
 
 def main() -> None:
-    line = FORECAST.strip()
-    if not line or len(line) > 140:
-        raise ValueError("forecast line must be 1-140 characters")
-    import os
-
+    line = validate_entry(ENTRY)
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(line)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
 
 
 if __name__ == "__main__":
